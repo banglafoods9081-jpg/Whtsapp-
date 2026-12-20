@@ -60,17 +60,27 @@ import com.example.data.auth.onGoogleSignInClicked
 
 @Composable
 fun AuthScreen(
+    firebaseConfigured: Boolean = true,
     onAuthSuccess: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val credentialManager = remember(context) { CredentialManager.create(context) }
+    val credentialManager = remember(context) { runCatching { CredentialManager.create(context) }.getOrNull() }
 
     var isLoading by remember { mutableStateOf(false) }
-    var isCheckingAuto by remember { mutableStateOf(true) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var isCheckingAuto by remember(firebaseConfigured) { mutableStateOf(firebaseConfigured) }
+    var errorMessage by remember(firebaseConfigured) {
+        mutableStateOf(
+            if (firebaseConfigured) null
+            else "Firebase configuration (google-services.json) is missing in this APK build. Add GOOGLE_SERVICES_JSON in GitHub Secrets and rebuild to enable Sign-In."
+        )
+    }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(firebaseConfigured) {
+        if (!firebaseConfigured || credentialManager == null) {
+            isCheckingAuto = false
+            return@LaunchedEffect
+        }
         attemptAutoSignIn(
             context = context,
             credentialManager = credentialManager,
@@ -103,11 +113,10 @@ fun AuthScreen(
         Column(
             modifier = Modifier
                 .widthIn(max = 520.dp)
-                .fillMaxSize()
+                .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Brand Header
             Row(
@@ -217,11 +226,16 @@ fun AuthScreen(
 
             Button(
                 onClick = {
+                    val manager = credentialManager
+                    if (!firebaseConfigured || manager == null) {
+                        errorMessage = "Firebase is not configured in this APK build. Add GOOGLE_SERVICES_JSON in GitHub Secrets and rebuild."
+                        return@Button
+                    }
                     errorMessage = null
                     isLoading = true
                     onGoogleSignInClicked(
                         context = context,
-                        credentialManager = credentialManager,
+                        credentialManager = manager,
                         onAuthSuccess = {
                             isLoading = false
                             onAuthSuccess()
@@ -236,7 +250,7 @@ fun AuthScreen(
                         }
                     )
                 },
-                enabled = !isLoading && !isCheckingAuto,
+                enabled = firebaseConfigured && !isLoading && !isCheckingAuto,
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,

@@ -53,6 +53,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.data.auth.authStateFlow
+import com.example.data.auth.safeFirebaseAuth
 import com.example.data.auth.signOutUser
 import com.example.data.model.CallStatus
 import com.example.data.model.Group
@@ -76,8 +77,6 @@ import com.example.ui.theme.ZappMessengerTheme
 import com.example.ui.viewmodel.ChatsViewModel
 import com.example.ui.viewmodel.CommunityCallsViewModel
 import com.example.ui.viewmodel.ZappSessionViewModel
-import com.google.firebase.Firebase
-import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.flow.merge
 
@@ -137,21 +136,34 @@ private fun ZappAppRoot(
     deepLinkChatId: String?,
     onConsumeDeepLink: () -> Unit,
 ) {
-    val auth = Firebase.auth
-    val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
-    val user = currentUser
+    val context = LocalContext.current
+    val firebaseAuth = remember(context) { safeFirebaseAuth(context) }
 
-    if (user == null) {
-        AuthScreen(onAuthSuccess = {})
+    if (firebaseAuth == null) {
+        AuthScreen(
+            firebaseConfigured = false,
+            onAuthSuccess = {}
+        )
     } else {
-        key(user.uid) {
-            ZappAuthenticatedShell(
-                currentUserId = user.uid,
-                localPrefs = localPrefs,
-                currentThemeMode = themeMode,
-                deepLinkChatId = deepLinkChatId,
-                onConsumeDeepLink = onConsumeDeepLink
+        val currentUser by firebaseAuth.authStateFlow()
+            .collectAsStateWithLifecycle(initialValue = firebaseAuth.currentUser)
+        val user = currentUser
+
+        if (user == null) {
+            AuthScreen(
+                firebaseConfigured = true,
+                onAuthSuccess = {}
             )
+        } else {
+            key(user.uid) {
+                ZappAuthenticatedShell(
+                    currentUserId = user.uid,
+                    localPrefs = localPrefs,
+                    currentThemeMode = themeMode,
+                    deepLinkChatId = deepLinkChatId,
+                    onConsumeDeepLink = onConsumeDeepLink
+                )
+            }
         }
     }
 }
