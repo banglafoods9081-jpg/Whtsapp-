@@ -76,7 +76,7 @@ jobs:
           fi
           if [ ! -f app/google-services.json ] && [ -n "$GOOGLE_SERVICES_JSON" ]; then
             printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
-          fi
+          
 
       - name: Run unit tests and build Debug APK
         run: |
