@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">ZAPP Messenger</string>
+    <string name="nav_chats">Chats</string>
+    <string name="nav_updates">Updates</string>
+    <string name="nav_communities">Communities</string>
+    <string name="nav_calls">Calls</string>
+    <string name="nav_settings">Settings</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="welcome_headline">Fast, focused messaging built for real connection</string>
+    <string name="welcome_subtitle">Real-time 1:1 chats, group communities, 24-hour updates, and voice or video calling powered by Firebase.</string>
+    <string name="channel_messages_name">Messages</string>
+    <string name="channel_messages_desc">Notifications for new 1:1 chat messages</string>
+    <string name="channel_groups_name">Group Messages</string>
+    <string name="channel_groups_desc">Notifications for group and community chats</string>
+    <string name="channel_calls_name">Voice &amp; Video Calls</string>
+    <string name="channel_calls_desc">Incoming and missed call alerts</string>
+    <string name="channel_status_name">Status Updates</string>
+    <string name="channel_status_desc">Replies and reactions to your status updates</string>
+</resources>

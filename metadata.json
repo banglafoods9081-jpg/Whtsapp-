@@ -1,0 +1,6 @@
+{
+  "name": "ZAPP Messenger",
+  "description": "Real-time Android messaging app with chats, groups, status updates, calls, and privacy controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,43 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidMediaSize(maxBytes) {
+      return request.resource.size <= maxBytes;
+    }
+
+    // Chat media attachments: authenticated users can upload into their own sender path up to 15 MB
+    match /chat_media/{chatId}/{senderId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() &&
+                      request.auth.uid == senderId &&
+                      isValidMediaSize(15 * 1024 * 1024);
+    }
+
+    // Profile avatars: owner-only write up to 5 MB image
+    match /avatars/{userId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() &&
+                      request.auth.uid == userId &&
+                      request.resource.contentType.matches('image/.*') &&
+                      isValidMediaSize(5 * 1024 * 1024);
+    }
+
+    // Status media: owner-only write up to 15 MB image or video
+    match /statuses/{userId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() &&
+                      request.auth.uid == userId &&
+                      (request.resource.contentType.matches('image/.*') ||
+                       request.resource.contentType.matches('video/.*')) &&
+                      isValidMediaSize(15 * 1024 * 1024);
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
