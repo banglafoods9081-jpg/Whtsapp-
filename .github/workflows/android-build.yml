@@ -73,7 +73,7 @@ jobs:
           fi
           if [ ! -f .env ] && [ -f .env.example ]; then
             cp .env.example .env
-          fi
+          
           if [ ! -f app/google-services.json ] && [ -n "$GOOGLE_SERVICES_JSON" ]; then
             printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
           
